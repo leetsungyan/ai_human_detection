@@ -49,7 +49,24 @@ git push
    - **Python version**: 3.9 或更高
 6. 點擊 **"Deploy"**
 
-### 步驟 3: 等待部署完成
+### 步驟 3: 設置 Hugging Face Token（重要！）
+
+> ⚠️ **必須設置 Token 以避免速率限制錯誤**
+
+1. 在 [Hugging Face](https://huggingface.co/settings/tokens) 獲取免費 token
+2. 在 Streamlit Cloud 應用頁面：
+   - 點擊右上角 **"Settings"** (⚙️)
+   - 選擇 **"Secrets"**
+   - 添加以下內容：
+     ```toml
+     HF_TOKEN = "hf_your_token_here"
+     ```
+   - 點擊 **"Save"**
+3. 應用會自動重新部署
+
+詳細說明請參閱 [HF_TOKEN_SETUP.md](HF_TOKEN_SETUP.md)
+
+### 步驟 4: 等待部署完成
 
 - 首次部署需要 5-10 分鐘（下載模型）
 - 部署完成後會獲得一個公開 URL

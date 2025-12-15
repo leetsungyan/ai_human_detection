@@ -6,14 +6,24 @@ Streamlit Web App for AI vs Human Text Classification
 import streamlit as st
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 import torch
+import os
 
 
 @st.cache_resource
 def load_model():
     """載入並緩存模型"""
     model_name = "roberta-base-openai-detector"
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForSequenceClassification.from_pretrained(model_name)
+    
+    # 獲取 Hugging Face Token（優先從 Streamlit secrets，然後環境變數）
+    hf_token = None
+    try:
+        hf_token = st.secrets.get("HF_TOKEN")
+    except:
+        hf_token = os.environ.get("HF_TOKEN")
+    
+    # 載入模型時使用 token
+    tokenizer = AutoTokenizer.from_pretrained(model_name, token=hf_token)
+    model = AutoModelForSequenceClassification.from_pretrained(model_name, token=hf_token)
     model.eval()
     return tokenizer, model
 
@@ -85,7 +95,21 @@ def main():
             tokenizer, model = load_model()
             st.success("✓ 模型載入成功！")
         except Exception as e:
-            st.error(f"模型載入失敗: {e}")
+            st.error(f"❌ 模型載入失敗: {e}")
+            st.info("""
+            **解決方案：**
+            
+            這可能是 Hugging Face API 速率限制。請按以下步驟設置：
+            
+            1. 在 [Hugging Face](https://huggingface.co/settings/tokens) 創建免費帳號並獲取 token
+            2. 在 Streamlit Cloud 的 App settings → Secrets 中添加：
+               ```
+               HF_TOKEN = "your_token_here"
+               ```
+            3. 重新部署應用
+            
+            本地測試可設置環境變數：`export HF_TOKEN=your_token`
+            """)
             return
     
     # 文本輸入區

@@ -4,6 +4,7 @@ AI vs Human Text Classification Tool
 """
 
 import sys
+import os
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 import torch
 import numpy as np
@@ -28,15 +29,22 @@ class TextClassifier:
         print(f"正在載入模型 {self.model_name}...")
         print("(首次運行會下載模型，可能需要幾分鐘)")
         
+        # 獲取 Hugging Face Token（如果有）
+        hf_token = os.environ.get("HF_TOKEN")
+        
         try:
-            self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
-            self.model = AutoModelForSequenceClassification.from_pretrained(self.model_name)
+            self.tokenizer = AutoTokenizer.from_pretrained(self.model_name, token=hf_token)
+            self.model = AutoModelForSequenceClassification.from_pretrained(self.model_name, token=hf_token)
             self.model.eval()  # 設置為評估模式
             print("✓ 模型載入成功！\n")
         except Exception as e:
             print(f"✗ 模型載入失敗: {e}")
-            print("\n提示: 確保已安裝 transformers 和 torch")
-            print("執行: pip install -r requirements.txt")
+            print("\n提示:")
+            print("1. 確保已安裝依賴: pip install -r requirements.txt")
+            print("2. 如遇到速率限制，請設置 HF_TOKEN 環境變數")
+            print("   - 在 https://huggingface.co/settings/tokens 獲取 token")
+            print("   - Windows: set HF_TOKEN=your_token")
+            print("   - Linux/Mac: export HF_TOKEN=your_token")
             sys.exit(1)
     
     def classify_text(self, text):
